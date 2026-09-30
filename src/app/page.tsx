@@ -1,18 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { analyzeStock } from "./actions/analyzeStock";
 
 export default function Main() {
   const [stockSymbol, setStockSymbol] = useState("");
   const [purchaseTime, setPurchaseTime] = useState("");
   const [saleTime, setSaleTime] = useState("");
 
-  const analyzeStock = (e: React.SubmitEvent) => {
+  const requestStockAnalysis = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("analyzeStock");
-    console.log("stockSymbol", stockSymbol);
-    console.log("purchaseTime", purchaseTime);
-    console.log("saleTime", saleTime);
+    const result = await analyzeStock({
+      stockSymbol,
+      purchaseTime,
+      saleTime: saleTime || undefined,
+    });
+
+    console.log(result);
   };
 
   return (
@@ -29,7 +33,7 @@ export default function Main() {
         </div>
 
         <form
-          onSubmit={analyzeStock}
+          onSubmit={requestStockAnalysis}
           className="space-y-6 rounded-xl border border-zinc-800 bg-zinc-900 p-8 shadow-xl"
         >
           <div>
@@ -46,7 +50,7 @@ export default function Main() {
               value={stockSymbol}
               required
               placeholder="AAPL"
-              onChange={(e) => setStockSymbol(e.target.value.toUpperCase())}
+              onChange={(e) => setStockSymbol(e.target.value.trim().toUpperCase())}
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-white placeholder-zinc-600 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
@@ -64,6 +68,7 @@ export default function Main() {
               type="datetime-local"
               value={purchaseTime}
               required
+              onClick={(e) => e.currentTarget.showPicker()}
               onChange={(e) => setPurchaseTime(e.target.value)}
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
@@ -84,6 +89,7 @@ export default function Main() {
             <input
               id="saleTime"
               type="datetime-local"
+              onClick={(e) => e.currentTarget.showPicker()}
               value={saleTime}
               onChange={(e) => setSaleTime(e.target.value)}
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
