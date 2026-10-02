@@ -1,6 +1,6 @@
 import { getRangeInterval, Interval } from "@/types/interval";
 import { Candle, twelveDataApiService } from "./twelveDataApiService";
-import { getEndOfDay, getStartOfDay } from "@/util/date";
+import { getEndOfDay, getStartOfDay, parseUtcDateTime } from "@/util/date";
 
 export type ResolvedPrice = {
   requestedTime: Date;
@@ -25,31 +25,29 @@ export type MarketAnalysisData = {
  * Explicitly find the closest candle at or
  * before the requested transaction time.
  */
-const findPriceAtOrBefore = (
+const findClosestPrice = (
   values: Candle[],
   requestedTime: Date,
   interval: Interval,
 ): ResolvedPrice => {
   const requestedMs = requestedTime.getTime();
 
-  const sorted = [...values].sort(
-    (a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime(),
-  );
-
-  const match = sorted.find(
-    (value) => new Date(value.datetime).getTime() <= requestedMs,
-  );
-
-  if (!match) {
-    throw new Error(
-      `Could not find a market price at or before ${requestedTime.toISOString()}`,
+  const closestCandle = values.reduce((closest, current) => {
+    const closestDiff = Math.abs(
+      parseUtcDateTime(closest.datetime).getTime() - requestedMs,
     );
-  }
+
+    const currentDiff = Math.abs(
+      parseUtcDateTime(current.datetime).getTime() - requestedMs,
+    );
+
+    return currentDiff < closestDiff ? current : closest;
+  });
 
   return {
     requestedTime,
-    actualTime: match.datetime,
-    price: match.close,
+    actualTime: closestCandle.datetime,
+    price: closestCandle.close,
     interval,
   };
 };
@@ -98,9 +96,9 @@ export const marketDataService = {
       ),
     ]);
 
-    const purchase = findPriceAtOrBefore(stockHistory, purchaseTime, interval);
+    const purchase = findClosestPrice(stockHistory, purchaseTime, interval);
 
-    const sale = findPriceAtOrBefore(stockHistory, saleTime, interval);
+    const sale = findClosestPrice(stockHistory, saleTime, interval);
 
     return {
       stockSymbol,
@@ -168,6 +166,6 @@ export const marketDataService = {
       Interval.ONE_MIN,
     );
 
-    return findPriceAtOrBefore(values, time, Interval.ONE_MIN);
+    return findClosestPrice(values, time, Interval.ONE_MIN);
   },
 };

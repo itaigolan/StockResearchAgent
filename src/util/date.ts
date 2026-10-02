@@ -15,3 +15,7 @@ export const formatDateTime = (date: Date): string => {
   // We'll need to make our timezone handling explicit separately.
   return date.toISOString().slice(0, 19).replace("T", " ");
 }
+
+export const parseUtcDateTime = (datetime: string): Date => {
+  return new Date(datetime.replace(" ", "T") + "Z");
+};
