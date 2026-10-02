@@ -1,9 +1,10 @@
 import { AnalyzeStockInput } from "@/types/analyzeStockInput";
 import { marketDataService } from "./marketDataService";
 import { calculatePercentChange } from "@/util/calculate";
+import { PerformanceResults } from "@/shared/performanceResults";
 
 export const analysisService = {
-  analysis: async (input: AnalyzeStockInput) => {
+  analysis: async (input: AnalyzeStockInput): Promise<PerformanceResults> => {
     // Verify Input
     const stockSymbol = input.stockSymbol.trim().toUpperCase();
 
@@ -31,18 +32,27 @@ export const analysisService = {
     );
 
     // Calculate stock performance
-    const stockPercentChange = calculatePercentChange(analysisData.purchase.price, analysisData.sale.price);
-    const spyPercentChange = calculatePercentChange(analysisData.spyAtPurchase.price, analysisData.spyAtSale.price);
+    const stockPercentChange = calculatePercentChange(
+      analysisData.purchase.price,
+      analysisData.sale.price,
+    );
+    const spyPercentChange = calculatePercentChange(
+      analysisData.spyAtPurchase.price,
+      analysisData.spyAtSale.price,
+    );
 
     const performanceDiff = stockPercentChange - spyPercentChange;
 
-    console.log('purchase', analysisData.purchase.price)
-    console.log('sale', analysisData.sale.price)
-    console.log('stockPercentChange', stockPercentChange)
-    console.log('purchase', analysisData.spyAtPurchase.price)
-    console.log('sale', analysisData.spyAtSale.price)
-    console.log('spyPercentChange', spyPercentChange)
-    console.log('performanceDiff', performanceDiff)
+    return {
+      stockSymbol: stockSymbol,
+      purchase: analysisData.purchase.price,
+      sale: analysisData.sale.price,
+      stockPercentChange: stockPercentChange,
+      spyAtPurchase: analysisData.spyAtPurchase.price,
+      spyAtSale: analysisData.spyAtSale.price,
+      spyPercentChange: spyPercentChange,
+      performanceDiff: performanceDiff,
+    };
     // TODO:eventually invoke research agent
 
     // TODO:save results
