@@ -64,10 +64,13 @@ export const twelveDataApiService = {
       interval,
       start_date: formatDateTime(start),
       end_date: formatDateTime(end),
+      timezone: "UTC",
       apikey: API_KEY,
     });
 
-    const response = await fetch(`${BASE_URL}?${params.toString()}`);
+    const requestUrl = `${BASE_URL}?${params.toString()}`;
+    console.log(requestUrl);
+    const response = await fetch(requestUrl);
 
     if (!response.ok) {
       throw new Error(
