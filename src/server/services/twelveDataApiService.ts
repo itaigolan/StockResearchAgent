@@ -1,0 +1,92 @@
+import { Interval } from "@/types/interval";
+import { formatDateTime } from "@/util/date";
+
+const API_KEY = process.env.TWELVE_DATA_API_KEY;
+const BASE_URL = "https://api.twelvedata.com/time_series";
+
+type TwelveDataResponse = {
+  meta: {
+    symbol: string;
+    interval: string;
+    currency?: string;
+    exchange_timezone?: string;
+  };
+  values: TwelveDataCandle[];
+  status?: string;
+  code?: number;
+  message?: string;
+};
+
+type TwelveDataCandle = {
+  datetime: string;
+  open: string;
+  high: string;
+  low: string;
+  close: string;
+  volume?: string;
+};
+
+export type Candle = {
+  datetime: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume?: number;
+};
+
+// Convert value data from Twelve data api to a candle
+const normalizeValue = (value: TwelveDataCandle): Candle => {
+  return {
+    datetime: value.datetime,
+    open: Number(value.open),
+    high: Number(value.high),
+    low: Number(value.low),
+    close: Number(value.close),
+    volume: value.volume ? Number(value.volume) : undefined,
+  };
+};
+
+export const twelveDataApiService = {
+  // Query twelve data's timeseries api and return the data back as a list of candles
+  fetchTimeSeries: async (
+    symbol: string,
+    start: Date,
+    end: Date,
+    interval: Interval,
+  ): Promise<Candle[]> => {
+    if (!API_KEY) {
+      throw new Error("TWELVE_DATA_API_KEY is not configured");
+    }
+
+    const params = new URLSearchParams({
+      symbol,
+      interval,
+      start_date: formatDateTime(start),
+      end_date: formatDateTime(end),
+      apikey: API_KEY,
+    });
+
+    const response = await fetch(`${BASE_URL}?${params.toString()}`);
+
+    if (!response.ok) {
+      throw new Error(
+        `Twelve Data request failed for ${symbol}: ${response.status}`,
+      );
+    }
+
+    const data = (await response.json()) as TwelveDataResponse;
+
+    if (data.status === "error") {
+      throw new Error(
+        `Twelve Data error for ${symbol}: ${data.message ?? "Unknown error"}`,
+      );
+    }
+
+    if (!data.values?.length) {
+      throw new Error(`No market data returned for ${symbol}`);
+    }
+
+    return data.values.map(normalizeValue);
+  },
+};
