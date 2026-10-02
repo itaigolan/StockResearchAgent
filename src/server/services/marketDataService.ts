@@ -14,8 +14,10 @@ export type MarketAnalysisData = {
 
   purchase: ResolvedPrice;
   sale: ResolvedPrice;
-
   stockHistory: Candle[];
+
+  spyAtPurchase: ResolvedPrice;
+  spyAtSale: ResolvedPrice;
   spyHistory: Candle[];
 
   interval: Interval;
@@ -100,11 +102,17 @@ export const marketDataService = {
 
     const sale = findClosestPrice(stockHistory, saleTime, interval);
 
+    const spyAtPurchase = findClosestPrice(spyHistory, purchaseTime, interval);
+
+    const spyAtSale = findClosestPrice(spyHistory, saleTime, interval);
+
     return {
       stockSymbol,
       purchase,
       sale,
       stockHistory,
+      spyAtPurchase,
+      spyAtSale,
       spyHistory,
       interval,
     };
@@ -126,10 +134,13 @@ export const marketDataService = {
      * These can all run concurrently.
      */
 
-    const [purchaseResult, saleResult, stockHistory, spyHistory] =
+    const [purchase, sale, spyAtPurchase, spyAtSale, stockHistory, spyHistory] =
       await Promise.all([
-        marketDataService.getTransactionPrice(stockSymbol, purchaseTime),
-        marketDataService.getTransactionPrice(stockSymbol, saleTime),
+        marketDataService.getPriceAtTime(stockSymbol, purchaseTime),
+        marketDataService.getPriceAtTime(stockSymbol, saleTime),
+
+        marketDataService.getPriceAtTime("SPY", purchaseTime),
+        marketDataService.getPriceAtTime("SPY", saleTime),
 
         twelveDataApiService.fetchTimeSeries(
           stockSymbol,
@@ -148,14 +159,16 @@ export const marketDataService = {
 
     return {
       stockSymbol,
-      purchase: purchaseResult,
-      sale: saleResult,
+      purchase: purchase,
+      sale: sale,
       stockHistory,
+      spyAtPurchase,
+      spyAtSale,
       spyHistory,
       interval: Interval.ONE_DAY,
     };
   },
-  getTransactionPrice: async (
+  getPriceAtTime: async (
     symbol: string,
     time: Date,
   ): Promise<ResolvedPrice> => {
