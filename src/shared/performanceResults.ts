@@ -10,4 +10,6 @@ export type PerformanceResults = {
   spyPercentChange: number;
 
   performanceDiff: number;
+
+  aiSummary: string;
 };

@@ -178,8 +178,9 @@ export default function Main() {
                 {performanceResults.performanceDiff >= 0
                   ? "outperformed"
                   : "underperformed"}{" "}
-                SPY by {Math.abs(performanceResults.performanceDiff).toFixed(2)} percentage
-                points
+                SPY by {Math.abs(performanceResults.performanceDiff).toFixed(2)} percentage points.
+                <br/>
+                {performanceResults.aiSummary}
               </p>
             </div>
           </div>

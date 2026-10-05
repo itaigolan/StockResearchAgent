@@ -2,6 +2,7 @@ import { AnalyzeStockInput } from "@/types/analyzeStockInput";
 import { marketDataService } from "./marketDataService";
 import { calculatePercentChange } from "@/util/calculate";
 import { PerformanceResults } from "@/shared/performanceResults";
+import { aiAnalysisService } from "./aiAnalysisService";
 
 export const analysisService = {
   analysis: async (input: AnalyzeStockInput): Promise<PerformanceResults> => {
@@ -43,7 +44,7 @@ export const analysisService = {
 
     const performanceDiff = stockPercentChange - spyPercentChange;
 
-    return {
+    const performanceResults = {
       stockSymbol: stockSymbol,
       purchase: analysisData.purchase.price,
       sale: analysisData.sale.price,
@@ -52,9 +53,14 @@ export const analysisService = {
       spyAtSale: analysisData.spyAtSale.price,
       spyPercentChange: spyPercentChange,
       performanceDiff: performanceDiff,
+      aiSummary: ''
     };
-    // TODO:eventually invoke research agent
+    
+    // Invoke research agent
+    const response = await aiAnalysisService.aiAnalysisSummary(performanceResults);
 
-    // TODO:save results
+    performanceResults.aiSummary = response;
+
+    return performanceResults;
   },
 };
