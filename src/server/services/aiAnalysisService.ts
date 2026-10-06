@@ -1,5 +1,10 @@
 import { PerformanceResults } from "@/shared/performanceResults";
 import OpenAI from "openai";
+import {
+    ChatCompletionMessage,
+  ChatCompletionMessageParam,
+  ChatCompletionTool,
+} from "openai/resources";
 
 const API_MODEL = "openrouter/free";
 
@@ -8,7 +13,7 @@ const openai = new OpenAI({
   baseURL: "https://openrouter.ai/api/v1",
 });
 
-const tools = [
+const tools: ChatCompletionTool[] = [
   {
     type: "function",
     function: {
@@ -38,6 +43,53 @@ const tools = [
 ];
 
 export const aiAnalysisService = {
+  analyzeStock: async (
+    stockSymbol: string,
+    purchaseTime: Date,
+    saleTime: Date,
+  ) => {
+    const userMessage = {
+      role: "user",
+      content: `Analyze ${stockSymbol} from ${purchaseTime} to ${saleTime}.`,
+    } as ChatCompletionMessageParam;
+
+    const res = await openai.chat.completions.create({
+      model: API_MODEL,
+      messages: [userMessage],
+      tools,
+    });
+
+    return {
+      userMessage,
+      assistantMessage: res.choices[0].message,
+    };
+  },
+  continueWithToolResult: async (
+    userMessage: ChatCompletionMessageParam,
+    assistantMessage: ChatCompletionMessage,
+    toolResult: PerformanceResults,
+  ) => {
+    const toolCall = assistantMessage.tool_calls?.[0];
+
+    if (!toolCall || toolCall.type !== "function") {
+      throw new Error("Expected a function tool call");
+    }
+
+    const response = await openai.chat.completions.create({
+      model: API_MODEL,
+      messages: [
+        userMessage,
+        assistantMessage,
+        {
+          role: "tool",
+          tool_call_id: toolCall.id,
+          content: JSON.stringify(toolResult),
+        },
+      ],
+    });
+
+    return response;
+  },
   aiAnalysisSummary: async (
     performanceResults: PerformanceResults,
   ): Promise<string> => {

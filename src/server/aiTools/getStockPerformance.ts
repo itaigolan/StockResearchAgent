@@ -35,6 +35,5 @@ export const getStockPerformance = async (
     spyAtSale: analysisData.spyAtSale.price,
     spyPercentChange: spyPercentChange,
     performanceDiff: performanceDiff,
-    aiSummary: "",
   };
 };

@@ -1,10 +1,12 @@
 import { AnalyzeStockInput } from "@/types/analyzeStockInput";
-import { PerformanceResults } from "@/shared/performanceResults";
+import { AnalysisResults } from "@/shared/performanceResults";
 import { aiAnalysisService } from "./aiAnalysisService";
 import { getStockPerformance } from "../aiTools/getStockPerformance";
 
 export const analysisService = {
-  analysis: async (input: AnalyzeStockInput): Promise<PerformanceResults> => {
+  analysis: async (
+    input: AnalyzeStockInput,
+  ): Promise<AnalysisResults | null> => {
     // Verify Input
     const stockSymbol = input.stockSymbol.trim().toUpperCase();
 
@@ -20,23 +22,41 @@ export const analysisService = {
       throw new Error("Purchase time must be before sale time");
     }
 
-    // TODO:create analysis record
-
-    // TODO: get sector ETF and pass to marketDataService
-
-    // Get stock performance
-    const performanceResults = await getStockPerformance(
+    // Call ai to analyze the stock
+    const analysisMessage = await aiAnalysisService.analyzeStock(
       stockSymbol,
       purchaseTime,
       saleTime,
     );
 
+    const toolCall = analysisMessage.assistantMessage.tool_calls?.[0];
+
+    let performanceResults;
+
+    if (toolCall && toolCall.type === "function") {
+      const args = JSON.parse(toolCall.function.arguments);
+      console.log('call getStockPerformance with ', args)
+
+      // Get stock performance
+      performanceResults = await getStockPerformance(
+        args.stockSymbol,
+        new Date(args.purchaseTime),
+        new Date(args.saleTime),
+      );
+    }
+
+    // TODO:create analysis record
+
+    // TODO: get sector ETF and pass to marketDataService
+
     // Invoke research agent
-    const response =
-      await aiAnalysisService.aiAnalysisSummary(performanceResults);
+    let analysisResults = null;
+    if (performanceResults) {
+      const response =
+        await aiAnalysisService.continueWithToolResult(analysisMessage.userMessage, analysisMessage.assistantMessage, performanceResults);
+      analysisResults = { ...performanceResults, aiSummary: response.choices[0].message.content ?? '' };
+    }
 
-    performanceResults.aiSummary = response;
-
-    return performanceResults;
+    return analysisResults;
   },
 };

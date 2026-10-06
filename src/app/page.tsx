@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { analyzeStock } from "./actions/analyzeStock";
-import { PerformanceResults } from "@/shared/performanceResults";
+import { AnalysisResults } from "@/shared/performanceResults";
 
 export default function Main() {
   const [stockSymbol, setStockSymbol] = useState("");
   const [purchaseTime, setPurchaseTime] = useState("");
   const [saleTime, setSaleTime] = useState("");
   const [performanceResults, setPerformanceResults] =
-    useState<PerformanceResults | null>(null);
+    useState<AnalysisResults | null>(null);
 
   const requestStockAnalysis = async (
     e: React.SubmitEvent<HTMLFormElement>,
