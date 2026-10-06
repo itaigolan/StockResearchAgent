@@ -1,7 +1,7 @@
 import { PerformanceResults } from "@/shared/performanceResults";
 import OpenAI from "openai";
 import {
-    ChatCompletionMessage,
+  ChatCompletionMessage,
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources";
@@ -50,7 +50,12 @@ export const aiAnalysisService = {
   ) => {
     const userMessage = {
       role: "user",
-      content: `Analyze ${stockSymbol} from ${purchaseTime} to ${saleTime}.`,
+      content: `Analyze ${stockSymbol} from ${purchaseTime} to ${saleTime}.
+        Use the getStockPerformance tool to obtain the performance data.
+        After receiving the tool result, summarize the result in 2-3 sentences.
+        Only state facts contained in the tool result.
+        Do not speculate about causes or momentum.
+        Do not give investment advice.`,
     } as ChatCompletionMessageParam;
 
     const res = await openai.chat.completions.create({
