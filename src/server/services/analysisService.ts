@@ -1,8 +1,7 @@
 import { AnalyzeStockInput } from "@/types/analyzeStockInput";
-import { marketDataService } from "./marketDataService";
-import { calculatePercentChange } from "@/util/calculate";
 import { PerformanceResults } from "@/shared/performanceResults";
 import { aiAnalysisService } from "./aiAnalysisService";
+import { getStockPerformance } from "../aiTools/getStockPerformance";
 
 export const analysisService = {
   analysis: async (input: AnalyzeStockInput): Promise<PerformanceResults> => {
@@ -25,39 +24,16 @@ export const analysisService = {
 
     // TODO: get sector ETF and pass to marketDataService
 
-    // Fetch market data for analysis
-    const analysisData = await marketDataService.getAnalysisData(
+    // Get stock performance
+    const performanceResults = await getStockPerformance(
       stockSymbol,
       purchaseTime,
       saleTime,
     );
 
-    // Calculate stock performance
-    const stockPercentChange = calculatePercentChange(
-      analysisData.purchase.price,
-      analysisData.sale.price,
-    );
-    const spyPercentChange = calculatePercentChange(
-      analysisData.spyAtPurchase.price,
-      analysisData.spyAtSale.price,
-    );
-
-    const performanceDiff = stockPercentChange - spyPercentChange;
-
-    const performanceResults = {
-      stockSymbol: stockSymbol,
-      purchase: analysisData.purchase.price,
-      sale: analysisData.sale.price,
-      stockPercentChange: stockPercentChange,
-      spyAtPurchase: analysisData.spyAtPurchase.price,
-      spyAtSale: analysisData.spyAtSale.price,
-      spyPercentChange: spyPercentChange,
-      performanceDiff: performanceDiff,
-      aiSummary: ''
-    };
-    
     // Invoke research agent
-    const response = await aiAnalysisService.aiAnalysisSummary(performanceResults);
+    const response =
+      await aiAnalysisService.aiAnalysisSummary(performanceResults);
 
     performanceResults.aiSummary = response;
 

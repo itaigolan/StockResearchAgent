@@ -8,6 +8,35 @@ const openai = new OpenAI({
   baseURL: "https://openrouter.ai/api/v1",
 });
 
+const tools = [
+  {
+    type: "function",
+    function: {
+      name: "getStockPerformance",
+      description:
+        "Gets the historical performance of a stock compared with SPY.",
+      parameters: {
+        type: "object",
+        properties: {
+          stockSymbol: {
+            type: "string",
+            description: "The stock ticker symbol, such as NVDA.",
+          },
+          purchaseTime: {
+            type: "string",
+            description: "The purchase date and time in ISO 8601 format.",
+          },
+          saleTime: {
+            type: "string",
+            description: "The sale date and time in ISO 8601 format.",
+          },
+        },
+        required: ["stockSymbol", "purchaseTime", "saleTime"],
+      },
+    },
+  },
+];
+
 export const aiAnalysisService = {
   aiAnalysisSummary: async (
     performanceResults: PerformanceResults,
