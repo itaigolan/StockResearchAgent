@@ -61,14 +61,13 @@ export const aiAnalysisService = {
 
           console.log("AI called", toolName, "with", toolArgs);
 
-          const result = await toolsService.callTool(toolName, toolArgs);
-          performanceResults = result;
+          performanceResults = await toolsService.callTool(toolName, toolArgs);
 
           // Add tool response to message history
           messageHistory.push({
             role: "tool",
             tool_call_id: toolCall.id,
-            content: JSON.stringify(result),
+            content: JSON.stringify(performanceResults),
           });
         }
       } else if (choice.finish_reason === "stop") {
