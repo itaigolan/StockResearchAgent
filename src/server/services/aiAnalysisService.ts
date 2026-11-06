@@ -24,7 +24,8 @@ export const aiAnalysisService = {
     const userMessage: ChatCompletionMessageParam = {
       role: "user",
       content: `Analyze ${stockSymbol} from ${purchaseTime} to ${saleTime}.
-      Use the available tools to obtain the performance data.
+      Use the available tools to obtain the performance data for the provided stock.
+      Compare it the stock's performance to SPY's performance during the same period.
       After receiving the tool results, summarize in 2-3 sentences.
       Only state facts contained in the tool results.
       Do not speculate about causes or momentum.
@@ -32,6 +33,7 @@ export const aiAnalysisService = {
     };
 
     const messageHistory: ChatCompletionMessageParam[] = [userMessage];
+    const stockPerformanceResults: PerformanceResults[] = [];
     let performanceResults: PerformanceResults | null = null;
 
     // Make initial request to openai
@@ -63,6 +65,10 @@ export const aiAnalysisService = {
 
           performanceResults = await toolsService.callTool(toolName, toolArgs);
 
+          if(performanceResults) {
+            stockPerformanceResults.push(performanceResults)
+          }
+
           // Add tool response to message history
           messageHistory.push({
             role: "tool",
@@ -80,7 +86,7 @@ export const aiAnalysisService = {
         }
 
         return {
-          ...performanceResults,
+          stockPerformanceResults,
           aiSummary: assistantMessage.content,
         };
       } else {
@@ -94,19 +100,5 @@ export const aiAnalysisService = {
         tools,
       });
     }
-  },
-  aiAnalysisSummary: async (
-    performanceResults: PerformanceResults,
-  ): Promise<string> => {
-    const response = await openai.responses.create({
-      model: API_MODEL,
-      input: `${performanceResults.stockSymbol} returned ${performanceResults.stockPercentChange}%.
-      SPY returned ${performanceResults.spyPercentChange}%.
-
-        Explain the difference in 2-3 sentences. Do not speculate about the causes.
-    `,
-    });
-
-    return response.output_text;
   },
 };

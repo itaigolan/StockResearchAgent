@@ -1,13 +1,16 @@
 import { ChatCompletionTool } from "openai/resources";
 import { getStockPerformance } from "../aiTools/getStockPerformance";
 
+enum Tools {
+  GET_STOCK_PERFORMANCE = "getStockPerformance",
+}
+
 export const tools: ChatCompletionTool[] = [
   {
     type: "function",
     function: {
-      name: "getStockPerformance",
-      description:
-        "Gets the historical performance of a stock compared with SPY.",
+      name: Tools.GET_STOCK_PERFORMANCE,
+      description: "Gets the historical performance of a stock.",
       parameters: {
         type: "object",
         properties: {
@@ -31,22 +34,14 @@ export const tools: ChatCompletionTool[] = [
 ];
 
 export const toolsService = {
-  callTool: async (toolName: string, args: any) => {
+  callTool: async (toolName: string, toolArgs: any) => {
     switch (toolName) {
-      case "getStockPerformance":
+      case Tools.GET_STOCK_PERFORMANCE:
         return await getStockPerformance(
-          args.stockSymbol,
-          new Date(args.purchaseTime),
-          new Date(args.saleTime),
+          toolArgs.stockSymbol,
+          new Date(toolArgs.purchaseTime),
+          new Date(toolArgs.saleTime),
         );
-
-      // case "getBenchmarkPerformance":
-      //   result = await getBenchmarkPerformance(
-      //     toolArgs.benchmarkSymbol,
-      //     new Date(toolArgs.purchaseTime),
-      //     new Date(toolArgs.saleTime),
-      //   );
-      //   break;
 
       default:
         throw new Error(`Unknown tool: ${toolName}`);

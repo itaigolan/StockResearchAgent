@@ -19,21 +19,11 @@ export const getStockPerformance = async (
     analysisData.purchase.price,
     analysisData.sale.price,
   );
-  const spyPercentChange = calculatePercentChange(
-    analysisData.spyAtPurchase.price,
-    analysisData.spyAtSale.price,
-  );
-
-  const performanceDiff = stockPercentChange - spyPercentChange;
 
   return {
-    stockSymbol: stockSymbol,
+    stockSymbol,
     purchase: analysisData.purchase.price,
     sale: analysisData.sale.price,
     stockPercentChange: stockPercentChange,
-    spyAtPurchase: analysisData.spyAtPurchase.price,
-    spyAtSale: analysisData.spyAtSale.price,
-    spyPercentChange: spyPercentChange,
-    performanceDiff: performanceDiff,
   };
 };

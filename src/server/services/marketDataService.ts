@@ -16,10 +16,6 @@ export type MarketAnalysisData = {
   sale: ResolvedPrice;
   stockHistory: Candle[];
 
-  spyAtPurchase: ResolvedPrice;
-  spyAtSale: ResolvedPrice;
-  spyHistory: Candle[];
-
   interval: Interval;
 };
 
@@ -83,37 +79,22 @@ export const marketDataService = {
     saleTime: Date,
     interval: Interval,
   ): Promise<MarketAnalysisData> => {
-    const [stockHistory, spyHistory] = await Promise.all([
-      twelveDataApiService.fetchTimeSeries(
-        stockSymbol,
-        purchaseTime,
-        saleTime,
-        interval,
-      ),
-      twelveDataApiService.fetchTimeSeries(
-        "SPY",
-        purchaseTime,
-        saleTime,
-        interval,
-      ),
-    ]);
+    const stockHistory = await twelveDataApiService.fetchTimeSeries(
+      stockSymbol,
+      purchaseTime,
+      saleTime,
+      interval,
+    );
 
     const purchase = findClosestPrice(stockHistory, purchaseTime, interval);
 
     const sale = findClosestPrice(stockHistory, saleTime, interval);
-
-    const spyAtPurchase = findClosestPrice(spyHistory, purchaseTime, interval);
-
-    const spyAtSale = findClosestPrice(spyHistory, saleTime, interval);
 
     return {
       stockSymbol,
       purchase,
       sale,
       stockHistory,
-      spyAtPurchase,
-      spyAtSale,
-      spyHistory,
       interval,
     };
   },
@@ -129,42 +110,27 @@ export const marketDataService = {
      * 1. Stock purchase-day minute data
      * 2. Stock sale-day minute data
      * 3. Stock daily history
-     * 4. SPY daily history
      *
      * These can all run concurrently.
      */
 
-    const [purchase, sale, spyAtPurchase, spyAtSale, stockHistory, spyHistory] =
-      await Promise.all([
-        marketDataService.getPriceAtTime(stockSymbol, purchaseTime),
-        marketDataService.getPriceAtTime(stockSymbol, saleTime),
+    const [purchase, sale, stockHistory] = await Promise.all([
+      marketDataService.getPriceAtTime(stockSymbol, purchaseTime),
+      marketDataService.getPriceAtTime(stockSymbol, saleTime),
 
-        marketDataService.getPriceAtTime("SPY", purchaseTime),
-        marketDataService.getPriceAtTime("SPY", saleTime),
-
-        twelveDataApiService.fetchTimeSeries(
-          stockSymbol,
-          getStartOfDay(purchaseTime),
-          getEndOfDay(saleTime),
-          Interval.ONE_DAY,
-        ),
-
-        twelveDataApiService.fetchTimeSeries(
-          "SPY",
-          getStartOfDay(purchaseTime),
-          getEndOfDay(saleTime),
-          Interval.ONE_DAY,
-        ),
-      ]);
+      twelveDataApiService.fetchTimeSeries(
+        stockSymbol,
+        getStartOfDay(purchaseTime),
+        getEndOfDay(saleTime),
+        Interval.ONE_DAY,
+      ),
+    ]);
 
     return {
       stockSymbol,
-      purchase: purchase,
-      sale: sale,
+      purchase,
+      sale,
       stockHistory,
-      spyAtPurchase,
-      spyAtSale,
-      spyHistory,
       interval: Interval.ONE_DAY,
     };
   },

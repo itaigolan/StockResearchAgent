@@ -8,7 +8,7 @@ export default function Main() {
   const [stockSymbol, setStockSymbol] = useState("");
   const [purchaseTime, setPurchaseTime] = useState("");
   const [saleTime, setSaleTime] = useState("");
-  const [performanceResults, setPerformanceResults] =
+  const [analysisResults, setAnalysisResults] =
     useState<AnalysisResults | null>(null);
 
   const requestStockAnalysis = async (
@@ -21,8 +21,15 @@ export default function Main() {
       saleTime: saleTime || undefined,
     });
 
-    setPerformanceResults(result);
+    setAnalysisResults(result);
   };
+
+  const stockPerformance = analysisResults?.stockPerformanceResults.find(
+    (perf) => perf.stockSymbol === stockSymbol,
+  );
+  const spyPerformance = analysisResults?.stockPerformanceResults.find(
+    (perf) => perf.stockSymbol === "SPY",
+  );
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
@@ -115,7 +122,7 @@ export default function Main() {
           </button>
         </form>
 
-        {performanceResults && (
+        {analysisResults && (
           <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900 p-8">
             <h2 className="mb-6 text-xl font-semibold text-white">
               Performance Results
@@ -137,52 +144,43 @@ export default function Main() {
                 </thead>
 
                 <tbody className="divide-y divide-zinc-800 text-white">
-                  <tr>
-                    <td className="px-4 py-4 font-medium">
-                      {performanceResults.stockSymbol}
-                    </td>
-                    <td className="px-4 py-4 text-right">
-                      ${performanceResults.purchase.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-4 text-right">
-                      ${performanceResults.sale.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-4 text-right font-medium">
-                      {performanceResults.stockPercentChange >= 0 ? "+" : ""}
-                      {performanceResults.stockPercentChange.toFixed(2)}%
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td className="px-4 py-4 font-medium">SPY</td>
-                    <td className="px-4 py-4 text-right">
-                      ${performanceResults.spyAtPurchase.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-4 text-right">
-                      ${performanceResults.spyAtSale.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-4 text-right font-medium">
-                      {performanceResults.spyPercentChange >= 0 ? "+" : ""}
-                      {performanceResults.spyPercentChange.toFixed(2)}%
-                    </td>
-                  </tr>
+                  {analysisResults.stockPerformanceResults.map((result) => (
+                    <tr key={result.stockSymbol}>
+                      <td className="px-4 py-4 font-medium">
+                        {result.stockSymbol}
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        ${result.purchase.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        ${result.sale.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-4 text-right font-medium">
+                        {result.stockPercentChange >= 0 ? "+" : ""}
+                        {result.stockPercentChange.toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="mt-6 border-t border-zinc-800 pt-5">
-              <p className="text-sm text-zinc-400">Performance vs. SPY</p>
+            {stockPerformance && spyPerformance && (
+              <div className="mt-6 border-t border-zinc-800 pt-5">
+                <p className="text-sm text-zinc-400">Performance vs. SPY</p>
 
-              <p className="mt-1 text-lg font-medium text-white">
-                {performanceResults.stockSymbol}{" "}
-                {performanceResults.performanceDiff >= 0
-                  ? "outperformed"
-                  : "underperformed"}{" "}
-                SPY by {Math.abs(performanceResults.performanceDiff).toFixed(2)} percentage points.
-                <br/>
-                {performanceResults.aiSummary}
-              </p>
-            </div>
+                <p className="mt-1 text-lg font-medium text-white">
+                  {stockSymbol}{" "}
+                  {stockPerformance.stockPercentChange - spyPerformance.stockPercentChange >= 0
+                    ? "outperformed"
+                    : "underperformed"}{" "}
+                  SPY by {Math.abs(stockPerformance.stockPercentChange - spyPerformance.stockPercentChange).toFixed(2)}{" "}
+                  percentage points.
+                  <br />
+                  {analysisResults.aiSummary}
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>
