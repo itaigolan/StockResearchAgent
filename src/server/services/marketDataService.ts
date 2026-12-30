@@ -30,15 +30,20 @@ const findClosestPrice = (
 ): ResolvedPrice => {
   const requestedMs = requestedTime.getTime();
 
-  const closestCandle = values.reduce((closest, current) => {
-    const closestDiff =
-      parseUtcDateTime(closest.datetime).getTime() - requestedMs;
+  const eligibleValues = values.filter(
+    (candle) => parseUtcDateTime(candle.datetime).getTime() <= requestedMs,
+  );
 
-    const currentDiff =
-      parseUtcDateTime(current.datetime).getTime() - requestedMs;
+  const closestCandle = eligibleValues.reduce((closest, current) =>
+    parseUtcDateTime(current.datetime).getTime() >
+    parseUtcDateTime(closest.datetime).getTime()
+      ? current
+      : closest,
+  );
 
-    return currentDiff <= 0 && currentDiff > closestDiff ? current : closest;
-  });
+  if (!closestCandle) {
+    throw new Error("No candle found at or before requested time");
+  }
 
   return {
     requestedTime,
