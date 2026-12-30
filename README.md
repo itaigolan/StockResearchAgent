@@ -1,13 +1,15 @@
 # StockResearchAgent
 
-A web application for exploring historical stock performance over a selected time period. Users can look up stock symbols, retrieve historical market data, and analyze price changes between two dates.
+A web application for analyzing the historical performance of a stock over a selected time period and comparing its performance with the S&P 500 (SPY).
+
+The application retrieves historical market data and uses an AI model to summarize the performance results.
 
 ## Features
 
-- Retrieve historical stock market data using the Twelve Data API.
-- Select a stock symbol and a date range for analysis.
-- Resolve prices using historical market data.
-- Visualize historical stock price movements.
+- Analyze a stock over a selected purchase and sale period.
+- Retrieve historical stock prices using the Twelve Data API.
+- Compare stock performance against SPY over the same period.
+- Generate a short, fact-based performance summary using an AI model.
 
 ## Technologies
 
@@ -15,6 +17,7 @@ A web application for exploring historical stock performance over a selected tim
 - Next.js
 - React
 - Twelve Data API
+- OpenRouter API
 
 ## Getting Started
 
@@ -23,6 +26,7 @@ A web application for exploring historical stock performance over a selected tim
 - Node.js
 - npm
 - A Twelve Data API key
+- An OpenRouter API key
 
 ### Installation
 
@@ -33,10 +37,11 @@ A web application for exploring historical stock performance over a selected tim
    npm install
    ```
 
-3. Create a `.env.local` file in the project root and configure your API key:
+3. Create a `.env.local` file in the project root:
 
    ```env
    TWELVE_DATA_API_KEY=your_api_key
+   OPENROUTER_API_KEY=your_api_key
    ```
 
 4. Start the development server:
@@ -45,8 +50,9 @@ A web application for exploring historical stock performance over a selected tim
    npm run dev
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000).
+5. Open `http://localhost:3000` in your browser.
 
 ## Notes
 
-Market data availability and API request limits depend on the Twelve Data plan being used.
+- Market data availability and API request limits depend on your Twelve Data plan.
+- AI-generated summaries are intended to describe retrieved performance data, not provide investment advice.
