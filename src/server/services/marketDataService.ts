@@ -31,15 +31,13 @@ const findClosestPrice = (
   const requestedMs = requestedTime.getTime();
 
   const closestCandle = values.reduce((closest, current) => {
-    const closestDiff = Math.abs(
-      parseUtcDateTime(closest.datetime).getTime() - requestedMs,
-    );
+    const closestDiff =
+      parseUtcDateTime(closest.datetime).getTime() - requestedMs;
 
-    const currentDiff = Math.abs(
-      parseUtcDateTime(current.datetime).getTime() - requestedMs,
-    );
+    const currentDiff =
+      parseUtcDateTime(current.datetime).getTime() - requestedMs;
 
-    return currentDiff < closestDiff ? current : closest;
+    return currentDiff < closestDiff && currentDiff <= 0 ? current : closest;
   });
 
   return {
