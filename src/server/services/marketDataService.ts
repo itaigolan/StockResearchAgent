@@ -37,7 +37,7 @@ const findClosestPrice = (
     const currentDiff =
       parseUtcDateTime(current.datetime).getTime() - requestedMs;
 
-    return currentDiff < closestDiff && currentDiff <= 0 ? current : closest;
+    return currentDiff <= 0 && currentDiff > closestDiff ? current : closest;
   });
 
   return {
