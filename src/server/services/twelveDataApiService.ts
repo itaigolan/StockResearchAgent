@@ -1,5 +1,6 @@
 import { Interval } from "@/types/interval";
 import { formatDateTime } from "@/util/date";
+import { getSafeUrl } from "@/util/url";
 
 const API_KEY = process.env.TWELVE_DATA_API_KEY;
 const BASE_URL = "https://api.twelvedata.com/time_series";
@@ -69,7 +70,7 @@ export const twelveDataApiService = {
     });
 
     const requestUrl = `${BASE_URL}?${params.toString()}`;
-    console.log(requestUrl);
+    console.log(getSafeUrl(requestUrl));
     const response = await fetch(requestUrl);
 
     if (!response.ok) {
